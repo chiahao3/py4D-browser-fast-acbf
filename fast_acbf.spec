@@ -6,6 +6,7 @@ PyInstaller spec file for building a standalone macOS .app
 Outputs: dist/py4DGUI.app
 """
 import os
+import re
 import sys
 import sysconfig
 import torch
@@ -13,6 +14,10 @@ import torch
 # Ensure the fast-acbf plugin is on PyInstaller's import search path so it is
 # collected as a submodule of the py4d_browser_plugin namespace package.
 PLUGIN_SRC = os.path.join(os.getcwd(), "src")
+
+# The bundle's version string follows the plugin's __version__.
+with open(os.path.join(PLUGIN_SRC, "py4d_browser_plugin", "fast_acbf", "__init__.py")) as _f:
+    APP_VERSION = re.search(r'^__version__ = "([^"]+)"', _f.read(), re.M).group(1)
 
 block_cipher = None
 
@@ -126,7 +131,7 @@ app = BUNDLE(
     icon="py4DGUI.icns",
     bundle_identifier="com.py4d-browser.fast-acbf",
     info_plist={
-        "CFBundleShortVersionString": "0.4.0",
+        "CFBundleShortVersionString": APP_VERSION,
         "LSMinimumSystemVersion": "13.0",
     },
     argv_emulation=False,
